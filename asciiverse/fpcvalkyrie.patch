@@ -89,3 +89,47 @@ index 5542e63..fe0bed1 100644
    raw();
    cbreak();
    noecho();
+diff --git a/src/vsteam.pas b/src/vsteam.pas
+index 1395155..adf322a 100644
+--- a/src/vsteam.pas
++++ b/src/vsteam.pas
+@@ -775,7 +775,7 @@ begin
+   Exit( True );
+ end;
+ 
+-procedure TSteam.DoReconcileAchievements( const aIDs : TAnsiStringArray );
++procedure TSteam.DoReconcileAchievements( const aIDs : vutil.TAnsiStringArray );
+ begin
+   if ( not IsInitialized ) then Exit;
+   if FStatsReady then
+@@ -787,7 +787,7 @@ begin
+     FPendingAch := aIDs;
+ end;
+ 
+-procedure TSteam.ApplyAchievements( const aIDs : TAnsiStringArray );
++procedure TSteam.ApplyAchievements( const aIDs : vutil.TAnsiStringArray );
+ var iUserStats : TSteamUserStats;
+     iID        : AnsiString;
+     iAchieved  : Boolean;
+diff --git a/src/vstoreinterface.pas b/src/vstoreinterface.pas
+index 6321ca2..b8da01d 100644
+--- a/src/vstoreinterface.pas
++++ b/src/vstoreinterface.pas
+@@ -118,7 +118,7 @@ begin
+   Exit( DoSetAchievement( aID ) );
+ end;
+ 
+-procedure TStoreInterface.ReconcileAchievements( const aIDs : TAnsiStringArray );
++procedure TStoreInterface.ReconcileAchievements( const aIDs : vutil.TAnsiStringArray );
+ begin
+   if FSuppressProgress then Exit;
+   DoReconcileAchievements( aIDs );
+@@ -141,7 +141,7 @@ begin
+   Exit( False );
+ end;
+ 
+-procedure TStoreInterface.DoReconcileAchievements( const aIDs : TAnsiStringArray );
++procedure TStoreInterface.DoReconcileAchievements( const aIDs : vutil.TAnsiStringArray );
+ begin
+ end;
+ 

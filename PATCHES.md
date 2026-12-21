@@ -7,8 +7,9 @@ for the terminal. The branch `asciiverse` sits on upstream's tag
 engine, fpcvalkyrie, is built from its tag `0_10_13` with
 `asciiverse/fpcvalkyrie.patch`.
 
-The game itself is unchanged. It runs in its own console mode
-(`--console`), which the engine draws through ncurses.
+The game itself is unchanged but for one build fix (below). It runs in
+its own console mode (`--console`), which the engine draws through
+ncurses.
 
 ## Engine (asciiverse/fpcvalkyrie.patch)
 
@@ -23,6 +24,15 @@ All small and meant to be offered upstream.
   saves, scores and logs but not settings.lua, which DRL writes on first
   start next to the binary. With `--write-path` given, settings.lua now
   goes there too, so DRL runs from a read-only install.
+
+- **Builds with Free Pascal 3.2.4.** Its `sysutils` brings a
+  `TAnsiStringArray` of its own. `vsteam.pas` and `vstoreinterface.pas`
+  use `sysutils` in their implementation, after `vutil` in their
+  interface, so the method bodies there named the other type and no
+  longer matched their declarations ("function header doesn't match").
+  The implementation sections now say `vutil.TAnsiStringArray`. The game's
+  `src/dfhof.pas` has the same pattern and the same fix, on our branch.
+  Free Pascal 3.2.2 builds either way.
 
 Two earlier changes are upstream's own since 0_10_13: the SDL3 bindings
 no longer link X11 on Linux, nor SDL 1.2's libSDLmain on macOS.

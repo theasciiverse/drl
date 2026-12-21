@@ -1119,7 +1119,7 @@ begin
   Exit( True );
 end;
 
-function THOF.GetRankAchievements( const aRankArray : Ansistring; aRankLevel : Integer ) : TAnsiStringArray;
+function THOF.GetRankAchievements( const aRankArray : Ansistring; aRankLevel : Integer ) : vutil.TAnsiStringArray;
 var iCount : Integer;
     iAch   : AnsiString;
     i      : Integer;
@@ -1148,7 +1148,7 @@ begin
       Log( LOGINFO, iAch+' awarded!');
 end;
 
-function THOF.GetEarnedAchievements : TAnsiStringArray;
+function THOF.GetEarnedAchievements : vutil.TAnsiStringArray;
 var iCount   : Integer;
     iBadges  : Integer;
     iPair    : TLuaIndexVariant;
