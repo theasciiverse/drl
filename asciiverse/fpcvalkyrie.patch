@@ -1,56 +1,8 @@
-diff --git a/libs/vsdl3library.pas b/libs/vsdl3library.pas
-index 53ec3af..f2d416b 100644
---- a/libs/vsdl3library.pas
-+++ b/libs/vsdl3library.pas
-@@ -14,7 +14,7 @@ uses Classes, SysUtils, vlibrary,
-   {$IFDEF DARWIN}
-      unix;
-   {$ELSE}
--     unix, x, xlib;
-+     unix;
-   {$ENDIF}
- {$ENDIF}
- 
-@@ -24,10 +24,6 @@ const
- {$ELSE}
-   {$IFDEF DARWIN}
-     SDL3DefaultPath = 'SDL3.framework/SDL3';
--    {$linklib SDLmain}
--    {$linkframework Cocoa}
--    {$linkframework SDL}
--    {$PASCALMAINNAME SDL_main}
-   {$ELSE}
-   SDL3DefaultPath = 'libSDL3.so.0.4.2';
-   {$ENDIF}
-diff --git a/libs/vsdl3mixerlibrary.pas b/libs/vsdl3mixerlibrary.pas
-index bc6b706..d35b89c 100644
---- a/libs/vsdl3mixerlibrary.pas
-+++ b/libs/vsdl3mixerlibrary.pas
-@@ -14,7 +14,7 @@ uses Classes, SysUtils, vlibrary, vsdl3library,
-   {$IFDEF DARWIN}
-      unix;
-   {$ELSE}
--     unix, x, xlib;
-+     unix;
-   {$ENDIF}
- {$ENDIF}
- 
-@@ -24,10 +24,6 @@ const
- {$ELSE}
-   {$IFDEF DARWIN}
-     SDL3MixerDefaultPath = 'SDL3_mixer.framework/SDL3_mixer';
--    {$linklib SDLmain}
--    {$linkframework Cocoa}
--    {$linkframework SDL}
--    {$PASCALMAINNAME SDL_main}
-   {$ELSE}
-   SDL3MixerDefaultPath = 'libSDL3_mixer-3.0.so.0';
-   {$ENDIF}
 diff --git a/src/vapp.pas b/src/vapp.pas
-index 49505fe..ddc3441 100644
+index 4a56ece..8e72efd 100644
 --- a/src/vapp.pas
 +++ b/src/vapp.pas
-@@ -364,6 +364,10 @@ begin
+@@ -362,6 +362,10 @@ begin
    DiscoverPaths(FPaths);
    if HasOption('config') then
      FPaths.ConfigurationPath := GetOptionValue('config');
@@ -62,7 +14,7 @@ index 49505fe..ddc3441 100644
    BeforeConfiguration(FPaths);
    LoadConfiguration(FPaths);
 diff --git a/src/vcursesconsole.pas b/src/vcursesconsole.pas
-index 3273ee4..68972b1 100644
+index 37f19a9..27eb076 100644
 --- a/src/vcursesconsole.pas
 +++ b/src/vcursesconsole.pas
 @@ -33,11 +33,13 @@ private
@@ -75,8 +27,8 @@ index 3273ee4..68972b1 100644
  
  implementation
  
--uses vutil, nCurses, vcursesio;
-+uses vutil, nCurses, vcursesio, math;
+-uses vutil, ncurses;
++uses vutil, ncurses, vcursesio, math;
  
  const ColorMask     = $000000FF;
        ForeColorMask = $0000000F;
@@ -84,7 +36,7 @@ index 3273ee4..68972b1 100644
      iOut     : QWord;
  begin
    iRefresh := False;
-+  // centre the screen in a bigger terminal; on a new size, clear and
++  // center the screen in a bigger terminal; on a new size, clear and
 +  // draw every cell again at the new place
 +  x := Max( 0, ( nCurses.getmaxx( stdscr ) - FSizeX ) div 2 );
 +  y := Max( 0, ( nCurses.getmaxy( stdscr ) - FSizeY ) div 2 );
@@ -118,16 +70,22 @@ index 3273ee4..68972b1 100644
      FUpdateCursor := False;
    end;
 diff --git a/src/vcursesio.pas b/src/vcursesio.pas
-index b1f7d7c..f676449 100644
+index 5542e63..fe0bed1 100644
 --- a/src/vcursesio.pas
 +++ b/src/vcursesio.pas
-@@ -41,7 +41,8 @@ begin
+@@ -41,12 +41,12 @@ begin
    Log('Initializing CursesIO driver...');
  
    initscr();
+-  // resize_term only changes what curses assumes, so the real terminal must
+-  // fit. A failed constructor runs Destroy, which ends curses.
++  // The real terminal must fit the game's screen. A failed constructor
++  // runs Destroy, which ends curses. No resize_term to aCols x aRows: the
++  // console keeps the terminal's real size and centers the screen in it.
+   if ( getmaxx( stdscr ) < aCols ) or ( getmaxy( stdscr ) < aRows ) then
+     raise EIOException.CreateFmt( 'Too small console available (%dx%d), resize your console to %dx%d!',
+       [ getmaxx( stdscr ), getmaxy( stdscr ), aCols, aRows ] );
 -  resize_term( aRows, aCols );
-+  // no resize_term to aCols x aRows: the console keeps the terminal's
-+  // real size and centres the game's screen in it
    raw();
    cbreak();
    noecho();

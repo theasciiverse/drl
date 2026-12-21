@@ -1,10 +1,11 @@
 # Changes from upstream
 
-This is the Asciiverse packaging of DRL 0.10.12c, ChaosForge's roguelike
+This is the Asciiverse packaging of DRL 0.10.13, ChaosForge's roguelike
 by Kornel Kisielewicz (code GPL-2.0; art CC BY-SA 4.0, not used here),
 for the terminal. The branch `asciiverse` sits on upstream's tag
-`0_10_12c` (github.com/chaosforgeorg/drl); the engine, fpcvalkyrie, is
-built from its tag `0_10_12` with `asciiverse/fpcvalkyrie.patch`.
+`0_10_13` (github.com/chaosforgeorg/drl), merged on 2026-12-21; the
+engine, fpcvalkyrie, is built from its tag `0_10_13` with
+`asciiverse/fpcvalkyrie.patch`.
 
 The game itself is unchanged. It runs in its own console mode
 (`--console`), which the engine draws through ncurses.
@@ -13,26 +14,18 @@ The game itself is unchanged. It runs in its own console mode
 
 All small and meant to be offered upstream.
 
-- **Centred in bigger terminals.** The curses console told ncurses the
+- **Centered in bigger terminals.** The curses console told ncurses the
   terminal was exactly 80x25 (resize_term), so the game sat in the top
   left corner of any bigger window. It now keeps the real size and draws
-  its 80x25 screen in the middle, moving it when the terminal is resized;
-  at 80x25 and below nothing changes.
-
-- **No X11 for a terminal game.** The SDL3 bindings (vsdl3library,
-  vsdl3mixerlibrary) list the units `x` and `xlib` without using them,
-  which linked libX11 into every Linux build. Dropped, so the console
-  build needs only libc and ncurses.
+  its 80x25 screen in the middle, moving it when the terminal is resized.
+  Upstream's own check for a terminal smaller than 80x25 stays.
 - **Settings with the other writable files.** `--write-path` moved the
   saves, scores and logs but not settings.lua, which DRL writes on first
   start next to the binary. With `--write-path` given, settings.lua now
   goes there too, so DRL runs from a read-only install.
-- **No SDL 1.2 leftovers on macOS.** On macOS the SDL3 bindings
-  (vsdl3library, vsdl3mixerlibrary) still linked SDL 1.2's libSDLmain,
-  the SDL and Cocoa frameworks, and renamed the program's main to
-  SDL_main. SDL3 has no libSDLmain and is loaded at run time like on
-  Linux, so every macOS link failed (`ld: library 'SDLmain' not found`).
-  Those four lines are dropped.
+
+Two earlier changes are upstream's own since 0_10_13: the SDL3 bindings
+no longer link X11 on Linux, nor SDL 1.2's libSDLmain on macOS.
 
 ## Packaging (new files)
 

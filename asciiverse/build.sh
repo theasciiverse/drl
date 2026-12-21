@@ -10,7 +10,7 @@
 # repo (../fpcvalkyrie) and applies asciiverse/fpcvalkyrie.patch to it.
 # Leaves bin/drl, bin/drl.wad and bin/core.wad.
 set -eu
-VALKYRIE_TAG=0_10_12
+VALKYRIE_TAG=0_10_13
 top=$PWD
 v=$top/../fpcvalkyrie
 if [ ! -d "$v/.git" ]; then
