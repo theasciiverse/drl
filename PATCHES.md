@@ -9,7 +9,8 @@ engine, fpcvalkyrie, is built from its tag `0_10_13` with
 
 The game itself is unchanged but for one build fix (below). It runs in
 its own console mode (`--console`), which the engine draws through
-ncurses.
+ncurses on Linux and macOS, and through Free Pascal's video and keyboard
+units (the Windows console) on Windows.
 
 ## Engine (asciiverse/fpcvalkyrie.patch)
 
@@ -44,6 +45,14 @@ no longer link X11 on Linux, nor SDL 1.2's libSDLmain on macOS.
 - `asciiverse/drl`, `asciiverse/stage.sh`: av's start script and the
   archive layout. The start script runs `--console --no-sound` and points
   `--write-path` and `--score-path` at `${XDG_DATA_HOME:-~/.local/share}/drl`.
+- `asciiverse/launcher.pas`: av's start program on Windows, `drl.exe`
+  at the top of the zip, doing what the start script does: it changes
+  into `lib\`, runs the game there with `--console --no-sound`, points
+  `--write-path` and `--score-path` at `%APPDATA%\drl`, and switches the
+  console to code page 437 for DRL's line drawing while the game runs (as
+  upstream's `drl_console.bat` does). On Windows the centering above does
+  not apply: the engine's Windows console draws the 80x25 screen in the
+  top left corner.
 - `asciiverse/record-preview.py`: records the catalog preview through
   tmux and asciinema 3: a new game, then a simple marine that fires,
   reloads and explores. Fights are random; the kept take,
@@ -51,8 +60,11 @@ no longer link X11 on Linux, nor SDL 1.2's libSDLmain on macOS.
 - `asciiverse/nfpm.yaml`: .deb, .rpm and Arch packages (the av layout
   in /usr/lib/drl, /usr/bin/drl linked to its start script).
 - `.github/workflows/asciiverse-release.yml`: builds all of it on a
-  `v*` tag (upstream's own CI, `ci.yml`, is left as it is).
+  `v*` tag, Windows x86-64 with Free Pascal from Lazarus (as upstream's CI
+  does) and upstream's `ext/windows/lua5.1.dll` (upstream's own CI,
+  `ci.yml`, is left as it is).
 
 ## Not built
 
-- The graphical (SDL3) version, sound and music. Windows.
+- The graphical (SDL3) version, sound and music. Windows ARM64: Free
+  Pascal 3.2 has no target for it.

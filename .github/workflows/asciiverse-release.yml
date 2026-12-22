@@ -12,7 +12,10 @@
 # Tags look like v0.10.12c-av.1: upstream's version, then our packaging
 # release. Linux builds on Ubuntu 22.04 (glibc 2.35) with Lua linked in;
 # ncurses comes from the system. macOS builds each architecture on its own
-# runner. No Windows build yet.
+# runner. Windows x86-64 builds with Free Pascal from Lazarus, as upstream's
+# CI does, and Lua from upstream's ext/windows; the game draws through Free
+# Pascal's video unit there, and asciiverse/launcher.pas is the start
+# program. Free Pascal 3.2 has no Windows ARM64 target.
 
 name: release
 
@@ -125,8 +128,57 @@ jobs:
           name: ${{ matrix.target }}
           path: dist/*
 
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+
+      - name: Free Pascal
+        shell: powershell
+        run: |
+          choco install lazarus -y --no-progress
+          $fpcBin = Get-ChildItem 'C:\lazarus\fpc' -Directory | Sort-Object Name -Descending |
+                    Select-Object -First 1 | ForEach-Object { Join-Path $_.FullName 'bin\x86_64-win64' }
+          if (-not (Test-Path $fpcBin)) { Write-Error "64-bit FPC not found under C:\lazarus\fpc"; exit 1 }
+          $fpcRoot = Split-Path (Split-Path $fpcBin -Parent) -Parent
+          $cfg = Join-Path $fpcBin 'fpc.cfg'
+          if (Test-Path $cfg) { Remove-Item $cfg -Force }
+          & (Join-Path $fpcBin 'fpcmkcfg.exe') -d basepath="$fpcRoot" -o "$cfg"
+          $fpcBin | Out-File -FilePath $env:GITHUB_PATH -Append
+          "PPC_CONFIG_PATH=$fpcBin" | Out-File -FilePath $env:GITHUB_ENV -Append
+          "FPCDIR=$fpcRoot" | Out-File -FilePath $env:GITHUB_ENV -Append
+          (Join-Path $env:GITHUB_WORKSPACE 'bin') | Out-File -FilePath $env:GITHUB_PATH -Append
+
+      - name: Build
+        shell: bash
+        run: |
+          cp ext/windows/lua5.1.exe ext/windows/lua5.1.dll bin/
+          fpc -iV
+          sh asciiverse/build.sh
+          fpc -O2 -Xs -FEasciiverse -oasciiverse/drl.exe asciiverse/launcher.pas
+          ls -l bin/drl.exe asciiverse/drl.exe
+
+      - name: Package
+        shell: bash
+        run: |
+          rm -rf stage && mkdir -p stage/lib dist
+          cp asciiverse/drl.exe stage/drl.exe
+          cp bin/drl.exe bin/lua5.1.dll bin/drl.wad bin/core.wad bin/config.lua bin/font.dat stage/lib/
+          cp bin/manual.txt bin/version.txt bin/version_api.txt stage/lib/
+          cp LICENSE README.md PATCHES.md stage/
+          (cd stage && 7z a -tzip "../dist/$ID-x86_64-pc-windows-msvc.zip" . >/dev/null)
+          ls -l dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: x86_64-pc-windows-msvc
+          path: dist/*
+
   release:
-    needs: [linux, macos]
+    needs: [linux, macos, windows]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/download-artifact@v4
