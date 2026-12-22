@@ -18,7 +18,7 @@ var
   OldCP, i  : Integer;
 begin
   Dir  := ExtractFilePath( ParamStr( 0 ) ) + 'lib';
-  Data := GetEnvironmentVariable( 'APPDATA' ) + '\drl';
+  Data := SysUtils.GetEnvironmentVariable( 'APPDATA' ) + '\drl';
   ForceDirectories( Data );
   SetCurrentDir( Dir );
 
