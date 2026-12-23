@@ -15,7 +15,10 @@
 # runner. Windows x86-64 builds with Free Pascal from Lazarus, as upstream's
 # CI does, and Lua from upstream's ext/windows; the game draws through Free
 # Pascal's video unit there, and asciiverse/launcher.pas is the start
-# program. Free Pascal 3.2 has no Windows ARM64 target.
+# program. Windows ARM64 is cross-compiled on Linux with the Free Pascal
+# development compiler (Free Pascal 3.2 has no Windows ARM64 target) and
+# llvm-mingw (asciiverse/build-windows-arm64.sh), with Lua 5.1 built as
+# lua5.1.dll, and packed with the x86-64 build's data files.
 
 name: release
 
@@ -79,6 +82,10 @@ jobs:
           path: dist/*
 
   macos:
+    # off while GitHub's Mac runners are oversubscribed: this release changes
+    # nothing on the Mac side, so macos-carry takes the previous release's
+    # macOS archives unchanged. Remove the if to build them again.
+    if: ${{ false }}
     strategy:
       fail-fast: false
       matrix:
@@ -177,8 +184,61 @@ jobs:
           name: x86_64-pc-windows-msvc
           path: dist/*
 
+  windows-arm64:
+    needs: windows
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+
+      - name: Build
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fpc zip unzip >/dev/null
+          sh asciiverse/build-windows-arm64.sh
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: x86_64-pc-windows-msvc
+          path: x64
+
+      - name: Package
+        run: |
+          # the x86-64 archive with the programs and lua5.1.dll swapped
+          # for the ARM64 ones: the data files are the same on every platform
+          rm -rf stage && mkdir -p stage dist
+          unzip -q "x64/$ID-x86_64-pc-windows-msvc.zip" -d stage
+          cp out-arm64/launcher/drl.exe stage/drl.exe
+          cp out-arm64/drl.exe out-arm64/lua5.1.dll stage/lib/
+          ls -l stage stage/lib
+          (cd stage && zip -qr "../dist/$ID-aarch64-pc-windows-msvc.zip" .)
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aarch64-pc-windows-msvc
+          path: dist/*
+
+  macos-carry:
+    runs-on: ubuntu-24.04
+    env:
+      PREV: v0.10.13-av.3
+    steps:
+      - name: macOS archives from $PREV
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p dist
+          gh release download "$PREV" -R "$GITHUB_REPOSITORY" -p '*-apple-darwin*' -D dist
+          ls -l dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-carry
+          path: dist/*
+
   release:
-    needs: [linux, macos, windows]
+    needs: [linux, macos-carry, windows, windows-arm64]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/download-artifact@v4

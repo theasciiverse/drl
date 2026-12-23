@@ -64,7 +64,30 @@ no longer link X11 on Linux, nor SDL 1.2's libSDLmain on macOS.
   does) and upstream's `ext/windows/lua5.1.dll` (upstream's own CI,
   `ci.yml`, is left as it is).
 
+## Windows ARM64 (from v0.10.13-av.4)
+
+- `asciiverse/build-windows-arm64.sh`: cross-compiles on x86-64 Linux.
+  Free Pascal 3.2 has no Windows ARM64 target, so it builds the Free
+  Pascal development compiler (3.3.1, pinned by commit) as an
+  aarch64-win64 cross compiler from source, bootstrapped by Ubuntu's fpc
+  3.2.2, with llvm-mingw's clang as its assembler and llvm-mingw's
+  windres for the icon. It builds the game and the start program
+  (`asciiverse/launcher.pas`) with it, and Lua 5.1.5 from lua.org's
+  source as `lua5.1.dll` (upstream's `ext/windows` has it for x86-64
+  only), which the game loads at run time as on x86-64: it exports every
+  function fpcvalkyrie's `vlualibrary.pas` looks up. All three import
+  only Windows' own DLLs. Downloads are pinned by commit or sha256.
+- The workflow's `windows-arm64` job packs them into the x86-64 Windows
+  archive in place of its programs and DLL: `drl.wad`, `core.wad`,
+  `config.lua` and the rest do not depend on the platform.
+- `src/dfplayer.pas`: `TPlayer`'s fields before its first section are
+  marked `public`. Free Pascal 3.2 made them public; 3.3 publishes them,
+  as the class is compiled in `$M+`, and records and arrays cannot be
+  published. Nothing changes for 3.2 builds.
+- The macOS archives of this release are those of v0.10.13-av.3,
+  unchanged: GitHub's Mac runners were oversubscribed and the release
+  changes nothing on the Mac side (`macos-carry` in the workflow).
+
 ## Not built
 
-- The graphical (SDL3) version, sound and music. Windows ARM64: Free
-  Pascal 3.2 has no target for it.
+- The graphical (SDL3) version, sound and music.

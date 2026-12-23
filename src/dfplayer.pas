@@ -19,6 +19,9 @@ end;
 { TPlayer }
 
 type TPlayer = class(TBeing)
+  // Asciiverse: public as Free Pascal 3.2 took them; 3.3 would publish
+  // the default section of this $M+ class, which these fields cannot be
+  public
   NukeActivated   : Word;
 
   InventorySize   : Byte;
